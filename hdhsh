@@ -1,0 +1,75 @@
+using System;
+using Microsoft.EntityFrameworkCore;
+
+public class Book
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = "";
+    public string Author { get; set; } = "";
+    public int Year { get; set; }
+}
+
+public class BookContext : DbContext
+{
+    public DbSet<Book> Books { get; set; }
+
+    protected override void OnConfiguring(
+        DbContextOptionsBuilder options)
+    {
+        options.UseSqlite("Data Source=books.db");
+    }
+}
+
+public class BookRepository
+{
+    private readonly BookContext db = new BookContext();
+
+    public BookRepository()
+    {
+        db.Database.EnsureCreated();
+    }
+
+    public void Add(Book book)
+    {
+        db.Books.Add(book);
+        db.SaveChanges();
+    }
+
+    public Book? GetById(int id)
+    {
+        return db.Books.Find(id);
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        BookRepository repository = new BookRepository();
+
+        Book book = new Book
+        {
+            Title = "War and Peace",
+            Author = "Leo Tolstoy",
+            Year = 1869
+        };
+
+        repository.Add(book);
+
+        Console.WriteLine("Book added");
+
+        Book? result = repository.GetById(book.Id);
+
+        if (result != null)
+        {
+            Console.WriteLine($"ID: {result.Id}");
+            Console.WriteLine($"Title: {result.Title}");
+            Console.WriteLine($"Author: {result.Author}");
+            Console.WriteLine($"Year: {result.Year}");
+        }
+        else
+        {
+            Console.WriteLine("Book not found");
+        }
+    }
+}
